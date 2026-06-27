@@ -41,16 +41,21 @@ class DatasetGenerator:
         """Create appropriate generator for a field based on its configuration."""
         generator_config = field.get("generator")
 
+        # NOTE: We do NOT pass seed to individual field generators here.
+        # The seed is set ONCE in DatasetGenerator.__init__ via random.seed(self.seed).
+        # Passing seed to each generator would call random.seed() again, resetting the
+        # global random state and causing duplicate values (e.g. SKU uniqueness failures).
+
         if isinstance(generator_config, str):
             # Simple generator type
             if generator_config == "uuid":
-                return UUIDGenerator(self.seed)
+                return UUIDGenerator(seed=None)
             elif generator_config == "email":
-                return EmailGenerator(self.seed)
+                return EmailGenerator(seed=None)
             elif generator_config == "first_name":
-                return FirstNameGenerator(self.seed)
+                return FirstNameGenerator(seed=None)
             elif generator_config == "last_name":
-                return LastNameGenerator(self.seed)
+                return LastNameGenerator(seed=None)
             else:
                 raise ValueError(f"Unknown generator type: {generator_config}")
 
@@ -59,24 +64,24 @@ class DatasetGenerator:
 
             if gen_type == "username":
                 prefix = generator_config.get("prefix", "user_")
-                return UsernameGenerator(prefix=prefix, seed=self.seed)
+                return UsernameGenerator(prefix=prefix, seed=None)
 
             elif gen_type == "integer_range":
                 min_val = generator_config.get("min", 0)
                 max_val = generator_config.get("max", 100)
-                return IntegerRangeGenerator(min_val=min_val, max_val=max_val, seed=self.seed)
+                return IntegerRangeGenerator(min_val=min_val, max_val=max_val, seed=None)
 
             elif gen_type == "choice":
                 values = generator_config.get("values", [])
                 weights = generator_config.get("weights")
-                return ChoiceGenerator(values=values, weights=weights, seed=self.seed)
+                return ChoiceGenerator(values=values, weights=weights, seed=None)
 
             elif gen_type == "datetime":
                 start_date = generator_config.get("start_date", "2020-01-01")
                 end_date = generator_config.get("end_date", "2025-12-31")
                 fmt = generator_config.get("format", "iso")
                 return DateTimeGenerator(
-                    start_date=start_date, end_date=end_date, format=fmt, seed=self.seed
+                    start_date=start_date, end_date=end_date, format=fmt, seed=None
                 )
 
             elif gen_type == "datetime_derived":
@@ -85,14 +90,14 @@ class DatasetGenerator:
 
             elif gen_type == "boolean":
                 true_prob = generator_config.get("true_probability", 0.5)
-                return BooleanGenerator(true_probability=true_prob, seed=self.seed)
+                return BooleanGenerator(true_probability=true_prob, seed=None)
 
             elif gen_type == "array":
                 items = generator_config.get("items", [])
                 min_items = generator_config.get("min_items", 0)
                 max_items = generator_config.get("max_items", 5)
                 return ArrayGenerator(
-                    items=items, min_items=min_items, max_items=max_items, seed=self.seed
+                    items=items, min_items=min_items, max_items=max_items, seed=None
                 )
 
         raise ValueError(f"Cannot create generator for field: {field.get('name')}")
@@ -125,7 +130,7 @@ class DatasetGenerator:
                 offset_days_min=offset_days_min,
                 offset_days_max=offset_days_max,
                 format=fmt,
-                seed=self.seed,
+                seed=None,  # Never reset global random state mid-generation
             )
             return gen.generate()
 
