@@ -1,0 +1,221 @@
+{
+  "metadata": {
+    "name": "Product Catalog Dataset",
+    "version": "1.0.0",
+    "description": "Sample product catalog for e-commerce testing and benchmarking",
+    "created_by": "golden-dataset-generator",
+    "use_cases": [
+      "e-commerce platform testing",
+      "search engine benchmarking",
+      "inventory management testing"
+    ]
+  },
+  "schema": {
+    "entity_name": "products",
+    "primary_key": "sku",
+    "fields": [
+      {
+        "name": "sku",
+        "type": "string",
+        "description": "Stock keeping unit (unique product identifier)",
+        "required": true,
+        "generator": "uuid",
+        "unique": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Product name",
+        "required": true,
+        "generator": {
+          "type": "choice",
+          "values": [
+            "Premium Wireless Headphones",
+            "Stainless Steel Water Bottle",
+            "Ergonomic Mechanical Keyboard",
+            "USB-C Docking Station",
+            "4K Webcam",
+            "Portable SSD 1TB",
+            "Desk Lamp with USB",
+            "Wireless Mouse Pro",
+            "Monitor Stand Adjustable",
+            "Laptop Stand Aluminum",
+            "Cooling Pad for Laptop",
+            "Phone Mount Car",
+            "Cable Organizer Set",
+            "Screen Protector Pack",
+            "Carrying Case Premium"
+          ]
+        },
+        "validation": {
+          "min_length": 3,
+          "max_length": 100
+        }
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "description": "Product category",
+        "required": true,
+        "generator": {
+          "type": "choice",
+          "values": [
+            "Electronics",
+            "Accessories",
+            "Computing",
+            "Office"
+          ]
+        }
+      },
+      {
+        "name": "price",
+        "type": "number",
+        "description": "Product price in USD",
+        "required": true,
+        "generator": {
+          "type": "integer_range",
+          "min": 999,
+          "max": 99999
+        },
+        "validation": {
+          "min": 0
+        }
+      },
+      {
+        "name": "cost",
+        "type": "number",
+        "description": "Cost to company in USD",
+        "required": true,
+        "generator": {
+          "type": "integer_range",
+          "min": 499,
+          "max": 49999
+        },
+        "validation": {
+          "min": 0
+        }
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "Detailed product description",
+        "required": false,
+        "generator": {
+          "type": "choice",
+          "values": [
+            "High quality product with excellent durability",
+            "Best seller in its category",
+            "Certified and tested for quality",
+            "Popular among professionals",
+            "Ideal for everyday use",
+            "Premium materials and craftsmanship",
+            "Extended warranty included",
+            "Easy to use and install"
+          ]
+        }
+      },
+      {
+        "name": "stock_quantity",
+        "type": "integer",
+        "description": "Current stock level",
+        "required": true,
+        "generator": {
+          "type": "integer_range",
+          "min": 0,
+          "max": 1000
+        }
+      },
+      {
+        "name": "reorder_level",
+        "type": "integer",
+        "description": "Minimum stock level before reorder",
+        "required": true,
+        "generator": {
+          "type": "integer_range",
+          "min": 10,
+          "max": 100
+        }
+      },
+      {
+        "name": "rating",
+        "type": "number",
+        "description": "Customer rating (0-5)",
+        "required": false,
+        "generator": {
+          "type": "integer_range",
+          "min": 30,
+          "max": 50
+        },
+        "validation": {
+          "min": 0,
+          "max": 5
+        }
+      },
+      {
+        "name": "reviews_count",
+        "type": "integer",
+        "description": "Number of customer reviews",
+        "required": false,
+        "generator": {
+          "type": "integer_range",
+          "min": 0,
+          "max": 5000
+        }
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "description": "Whether product is actively sold",
+        "required": true,
+        "generator": {
+          "type": "boolean",
+          "true_probability": 0.85
+        }
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "description": "Product listing creation date (ISO 8601)",
+        "required": true,
+        "generator": {
+          "type": "datetime",
+          "start_date": "2020-01-01",
+          "end_date": "2025-12-31",
+          "format": "iso"
+        }
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "description": "Last update date (ISO 8601)",
+        "required": true,
+        "generator": {
+          "type": "datetime_derived",
+          "base_field": "created_at",
+          "offset_days_min": 0,
+          "offset_days_max": 730,
+          "format": "iso"
+        }
+      }
+    ]
+  },
+  "quality_rules": {
+    "rules": [
+      {
+        "name": "price_greater_than_cost",
+        "description": "Price should be greater than cost",
+        "severity": "warning"
+      },
+      {
+        "name": "created_before_updated",
+        "description": "created_at should be before or equal to updated_at",
+        "severity": "error"
+      },
+      {
+        "name": "no_duplicate_skus",
+        "description": "All SKUs must be unique",
+        "severity": "error"
+      }
+    ]
+  }
+}

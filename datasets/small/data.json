@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "schema_name": "Product Catalog Dataset",
+    "schema_version": "1.0.0",
+    "description": "Sample product catalog for e-commerce testing and benchmarking",
+    "record_count": 5,
+    "generated_at": "2026-06-27T03:29:12.398597Z",
+    "generator_seed": 12345,
+    "data_quality_rules": 3
+  },
+  "data": [
+    {
+      "sku": "f5ab750f-ce7d-4076-a1e0-b2b8cabc6a07",
+      "name": "Desk Lamp with USB",
+      "category": "Office",
+      "price": 55606,
+      "cost": 27802,
+      "description": "Extended warranty included",
+      "stock_quantity": 426,
+      "reorder_level": 63,
+      "rating": 43,
+      "reviews_count": 3412,
+      "is_active": true,
+      "created_at": "2022-07-01T19:32:21.760527Z",
+      "updated_at": "2023-08-31T19:32:21.760527+00:00Z"
+    },
+    {
+      "sku": "06a319be-0839-4469-81ab-6c519e3adbe8",
+      "name": "Phone Mount Car",
+      "category": "Electronics",
+      "price": 40142,
+      "cost": 24643,
+      "description": "Ideal for everyday use",
+      "stock_quantity": 579,
+      "reorder_level": 65,
+      "is_active": true,
+      "created_at": "2023-05-16T12:20:06.781128Z",
+      "updated_at": "2024-07-15T12:20:06.781128+00:00Z"
+    },
+    {
+      "sku": "e34f7d34-9a46-4c25-9021-aa9173645d0c",
+      "name": "Phone Mount Car",
+      "category": "Electronics",
+      "price": 40142,
+      "cost": 24643,
+      "description": "Ideal for everyday use",
+      "stock_quantity": 579,
+      "reorder_level": 65,
+      "is_active": true,
+      "created_at": "2023-05-16T12:20:06.781128Z",
+      "updated_at": "2024-07-15T12:20:06.781128+00:00Z"
+    },
+    {
+      "sku": "c08bc31a-9bbe-4c1c-9905-f25e1b52c88b",
+      "name": "Phone Mount Car",
+      "category": "Electronics",
+      "price": 40142,
+      "cost": 24643,
+      "description": "Ideal for everyday use",
+      "stock_quantity": 579,
+      "reorder_level": 65,
+      "is_active": true,
+      "created_at": "2023-05-16T12:20:06.781128Z",
+      "updated_at": "2024-07-15T12:20:06.781128+00:00Z"
+    },
+    {
+      "sku": "7b6f0e25-9261-4c23-8713-530dd966bc2f",
+      "name": "Phone Mount Car",
+      "category": "Electronics",
+      "price": 40142,
+      "cost": 24643,
+      "description": "Ideal for everyday use",
+      "stock_quantity": 579,
+      "reorder_level": 65,
+      "is_active": true,
+      "created_at": "2023-05-16T12:20:06.781128Z",
+      "updated_at": "2024-07-15T12:20:06.781128+00:00Z"
+    }
+  ]
+}

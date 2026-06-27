@@ -1,0 +1,28 @@
+{
+  "description": "Example configuration file for dataset generation",
+  "generation": {
+    "default_size": "small",
+    "default_seed": 12345,
+    "parallel_generation": false,
+    "batch_size": 1000
+  },
+  "output": {
+    "format": "json",
+    "compression": "none",
+    "pretty_print": true,
+    "base_directory": "datasets"
+  },
+  "validation": {
+    "enable_on_generation": true,
+    "strict_mode": false,
+    "report_level": "summary"
+  },
+  "schemas": [
+    {
+      "name": "users",
+      "path": "schemas/user-dataset.json",
+      "default_size": "small",
+      "custom_seed": null
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "metadata": {
+    "name": "User Dataset",
+    "version": "1.0.0",
+    "description": "Sample user dataset for testing and benchmarking",
+    "created_by": "golden-dataset-generator",
+    "use_cases": [
+      "user authentication testing",
+      "performance benchmarking",
+      "data pipeline validation"
+    ]
+  },
+  "schema": {
+    "entity_name": "users",
+    "primary_key": "id",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Unique user identifier",
+        "required": true,
+        "generator": "uuid",
+        "unique": true
+      },
+      {
+        "name": "username",
+        "type": "string",
+        "description": "User login name",
+        "required": true,
+        "generator": {
+          "type": "username",
+          "prefix": "user_"
+        },
+        "unique": true,
+        "validation": {
+          "pattern": "^[a-z_][a-z0-9_]{2,19}$",
+          "min_length": 3,
+          "max_length": 20
+        }
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "description": "User email address",
+        "required": true,
+        "generator": "email",
+        "unique": true,
+        "validation": {
+          "pattern": "^[^@]+@[^@]+\\.[^@]+$"
+        }
+      },
+      {
+        "name": "first_name",
+        "type": "string",
+        "description": "User's first name",
+        "required": true,
+        "generator": "first_name",
+        "validation": {
+          "min_length": 1,
+          "max_length": 50
+        }
+      },
+      {
+        "name": "last_name",
+        "type": "string",
+        "description": "User's last name",
+        "required": true,
+        "generator": "last_name",
+        "validation": {
+          "min_length": 1,
+          "max_length": 50
+        }
+      },
+      {
+        "name": "age",
+        "type": "integer",
+        "description": "User age in years",
+        "required": false,
+        "generator": {
+          "type": "integer_range",
+          "min": 18,
+          "max": 80
+        },
+        "validation": {
+          "min": 13,
+          "max": 150
+        }
+      },
+      {
+        "name": "country",
+        "type": "string",
+        "description": "User country of residence",
+        "required": false,
+        "generator": {
+          "type": "choice",
+          "values": [
+            "USA",
+            "UK",
+            "Canada",
+            "Australia",
+            "Germany",
+            "France",
+            "Japan",
+            "India",
+            "Brazil",
+            "Mexico"
+          ]
+        }
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "description": "User account status",
+        "required": true,
+        "generator": {
+          "type": "choice",
+          "values": ["active", "inactive", "suspended", "deleted"],
+          "weights": [0.8, 0.1, 0.05, 0.05]
+        },
+        "validation": {
+          "enum": ["active", "inactive", "suspended", "deleted"]
+        }
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "description": "Account creation timestamp (ISO 8601)",
+        "required": true,
+        "generator": {
+          "type": "datetime",
+          "start_date": "2020-01-01",
+          "end_date": "2025-12-31",
+          "format": "iso"
+        },
+        "validation": {
+          "format": "date-time"
+        }
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "description": "Last update timestamp (ISO 8601)",
+        "required": true,
+        "generator": {
+          "type": "datetime_derived",
+          "base_field": "created_at",
+          "offset_days_min": 0,
+          "offset_days_max": 730,
+          "format": "iso"
+        }
+      },
+      {
+        "name": "verified",
+        "type": "boolean",
+        "description": "Email verification status",
+        "required": true,
+        "generator": {
+          "type": "boolean",
+          "true_probability": 0.95
+        }
+      },
+      {
+        "name": "tags",
+        "type": "array",
+        "description": "User category tags",
+        "required": false,
+        "generator": {
+          "type": "array",
+          "item_type": "string",
+          "items": ["premium", "beta_user", "influencer", "partner", "staff"],
+          "min_items": 0,
+          "max_items": 3
+        }
+      }
+    ]
+  },
+  "quality_rules": {
+    "rules": [
+      {
+        "name": "email_domain_consistency",
+        "description": "Email domain should be valid",
+        "severity": "error"
+      },
+      {
+        "name": "created_before_updated",
+        "description": "created_at should be before or equal to updated_at",
+        "severity": "error"
+      },
+      {
+        "name": "no_duplicate_ids",
+        "description": "All IDs must be unique",
+        "severity": "error"
+      }
+    ]
+  }
+}

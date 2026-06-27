@@ -1,0 +1,28 @@
+{
+  "sizes": {
+    "small": {
+      "description": "Development and unit testing",
+      "record_count_range": [100, 1000],
+      "default_count": 500,
+      "max_related_records": 50
+    },
+    "medium": {
+      "description": "Integration testing and demos",
+      "record_count_range": [10000, 100000],
+      "default_count": 50000,
+      "max_related_records": 500
+    },
+    "large": {
+      "description": "Performance testing and benchmarks",
+      "record_count_range": [1000000, 10000000],
+      "default_count": 1000000,
+      "max_related_records": 5000
+    }
+  },
+  "generation_settings": {
+    "default_seed": 12345,
+    "include_metadata": true,
+    "compression": "none",
+    "pretty_print": true
+  }
+}
