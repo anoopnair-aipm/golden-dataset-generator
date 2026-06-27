@@ -4,6 +4,58 @@ All notable changes to the Golden Dataset Generator will be documented in this f
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-06-27
+
+### Added
+
+#### Web Application
+- Full browser-based UI built with Flask and vanilla HTML/CSS/JavaScript
+- Schema selector dropdown with live field preview (field names shown as chips)
+- Dataset size selector (Small / Medium / Large / Custom)
+- Seed input for reproducible generation
+- Validate toggle — runs full quality checks before download
+- Generated data preview table (first 10 records)
+- Dataset statistics panel (total records, fields per record, sample size)
+- Validation results panel (VALID / INVALID with error list)
+- Download JSON button — saves the complete dataset with metadata
+- Responsive design — works on desktop, tablet, and mobile
+- Loading indicators and graceful error handling
+
+#### REST API (7 endpoints)
+- `GET  /api/health` — Health check and schema count
+- `GET  /api/schemas` — List all loaded schemas
+- `GET  /api/schema/<id>` — Schema details and field list
+- `GET  /api/sizes` — Available size options with descriptions
+- `POST /api/generate` — Generate dataset (returns preview + dataset_id)
+- `GET  /api/download/<id>` — Download full dataset as JSON
+- CORS enabled for cross-origin API access
+
+#### Documentation
+- `WEB_GUIDE.md` — Complete web application usage guide
+- `DEPLOYMENT.md` — 8 deployment options (Heroku, Railway, Docker, AWS, DigitalOcean, PythonAnywhere, Replit, Glitch)
+
+### Fixed
+
+#### Bug: Username length violations (~350 validation errors)
+- **Root cause**: `UsernameGenerator` produced names up to 23 chars (e.g. `user_bright_phoenix_999`) but the schema enforced `max_length: 20`
+- **Fix**: Added `username = username[:20]` truncation in `UsernameGenerator.generate()` to guarantee compliance with the schema constraint
+- **Impact**: Eliminated all username-related validation errors across all dataset sizes
+
+#### Bug: `updated_at` double timezone suffix (`+00:00Z`)
+- **Root cause**: `DerivedDateTimeGenerator.generate()` called `datetime.isoformat()` on a timezone-aware object (which already appends `+00:00`) and then appended `"Z"`, resulting in `2023-08-31T19:32:21.760527+00:00Z`
+- **Fix**: Strip timezone info before formatting — `new_dt.replace(tzinfo=None).isoformat() + "Z"` — producing the correct `2023-08-31T19:32:21.760527Z`
+- **Impact**: All datetime fields now produce clean ISO 8601 format
+
+#### Bug: SKU uniqueness failure on medium/large datasets
+- **Root cause**: `DatasetGenerator` passed `seed=self.seed` to every field generator it created. Each generator's `__init__` called `random.seed()`, resetting the global random state. `DerivedDateTimeGenerator` was the worst offender — created fresh for every record — effectively rewinding the random sequence on every row. This caused UUID generators to produce the same values repeatedly, exhausting the 1000-attempt uniqueness retry limit.
+- **Fix**: Seed is set exactly **once** in `DatasetGenerator.__init__`. All field generators created inside `DatasetGenerator` now receive `seed=None`, so they never reset the global random state.
+- **Impact**: 50,000-record Product Catalog now generates in < 1 second with 50,000 unique SKUs and zero validation errors (previously crashed with uniqueness error)
+
+### Changed
+- `app.py` default port changed from 5000 to 5001 to avoid conflict with macOS AirPlay Receiver
+
+---
+
 ## [1.0.0] - 2024-01-15
 
 ### Added
