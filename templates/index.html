@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Dataset Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-download {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+        }
+
+        .btn-download:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .schema-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .schema-info.show {
+            display: block;
+        }
+
+        .info-field {
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .data-preview {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .data-preview.show {
+            display: block;
+        }
+
+        .data-preview h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .data-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .records-table {
+            overflow-x: auto;
+        }
+
+        .records-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .records-table th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .records-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .records-table tr:hover {
+            background: #fafafa;
+        }
+
+        .validation-section {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .validation-section.show {
+            display: block;
+        }
+
+        .validation-section.valid {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+        }
+
+        .validation-section.invalid {
+            background: #ffebee;
+            border: 1px solid #f44336;
+        }
+
+        .validation-status {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .validation-section.valid .validation-status {
+            color: #2e7d32;
+        }
+
+        .validation-section.invalid .validation-status {
+            color: #c62828;
+        }
+
+        .error-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .error-item {
+            padding: 5px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.85em;
+            color: #333;
+        }
+
+        .error-item:last-child {
+            border-bottom: none;
+        }
+
+        .field-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: #e0e7ff;
+            color: #667eea;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 50px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .data-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .records-table {
+                font-size: 0.8em;
+            }
+
+            .records-table th, .records-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Golden Dataset Generator</h1>
+            <p>Create realistic benchmark datasets for testing & development</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Generator Panel -->
+            <div class="card">
+                <h2>Generate Dataset</h2>
+
+                <div class="error" id="errorMessage"></div>
+                <div class="success" id="successMessage"></div>
+
+                <form id="generatorForm">
+                    <!-- Schema Selection -->
+                    <div class="form-group">
+                        <label for="schemaSelect">Schema *</label>
+                        <select id="schemaSelect" required>
+                            <option value="">-- Select a schema --</option>
+                        </select>
+                    </div>
+
+                    <div class="schema-info" id="schemaInfo">
+                        <div class="info-field">
+                            <span class="info-label">Description:</span>
+                            <span id="schemaDescription"></span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Fields:</span>
+                            <span id="schemaFieldCount"></span>
+                        </div>
+                        <div>
+                            <span class="info-label">Available Fields:</span>
+                            <div class="field-tags" id="fieldTags"></div>
+                        </div>
+                    </div>
+
+                    <!-- Size Selection -->
+                    <div class="form-group">
+                        <label for="sizeSelect">Dataset Size *</label>
+                        <select id="sizeSelect" required>
+                            <option value="small" selected>Small (500 records) - < 1 second</option>
+                            <option value="medium">Medium (50,000 records) - 5-30 seconds</option>
+                            <option value="large">Large (1,000,000 records) - 2-10 minutes</option>
+                            <option value="custom">Custom Count</option>
+                        </select>
+                    </div>
+
+                    <!-- Custom Count -->
+                    <div class="form-group" id="customCountGroup" style="display: none;">
+                        <label for="customCount">Record Count</label>
+                        <input type="number" id="customCount" min="1" max="10000000" placeholder="Enter number of records">
+                    </div>
+
+                    <!-- Seed -->
+                    <div class="form-group">
+                        <label for="seedInput">Seed (for reproducibility)</label>
+                        <input type="number" id="seedInput" value="12345" placeholder="Enter seed for reproducible results">
+                    </div>
+
+                    <!-- Validation -->
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="validateCheckbox" checked>
+                            Validate generated data
+                        </label>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary" id="generateBtn">Generate</button>
+                        <button type="reset" class="btn-secondary">Clear</button>
+                    </div>
+
+                    <div class="loading" id="loadingIndicator">
+                        <div class="spinner"></div>
+                        <p>Generating dataset...</p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="card">
+                <h2>Generated Data</h2>
+
+                <div class="highlight" id="infoMessage" style="display: none;">
+                    👆 Fill in the form and click "Generate" to create a dataset
+                </div>
+
+                <div class="data-preview" id="dataPreview">
+                    <h3>Dataset Statistics</h3>
+
+                    <div class="data-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="statTotal">0</div>
+                            <div class="stat-label">Total Records</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="statSample">0</div>
+                            <div class="stat-label">Preview (Sample)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="statFields">0</div>
+                            <div class="stat-label">Fields per Record</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 15px;">Sample Records (first 10)</h3>
+                    <div class="records-table">
+                        <table id="recordsTable">
+                            <thead id="tableHead"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="validation-section" id="validationResult"></div>
+
+                    <div class="button-group" style="margin-top: 20px;">
+                        <button class="btn-download" id="downloadBtn">Download JSON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Golden Dataset Generator v1.0.0 |
+               <a href="https://github.com/anoopnair-aipm/golden-dataset-generator" style="color: white; text-decoration: none;">GitHub</a> |
+               <a href="https://github.com/anoopnair-aipm/golden-dataset-generator#readme" style="color: white; text-decoration: none;">Documentation</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let currentDatasetId = null;
+
+        // DOM Elements
+        const form = document.getElementById('generatorForm');
+        const schemaSelect = document.getElementById('schemaSelect');
+        const sizeSelect = document.getElementById('sizeSelect');
+        const customCountGroup = document.getElementById('customCountGroup');
+        const customCount = document.getElementById('customCount');
+        const seedInput = document.getElementById('seedInput');
+        const validateCheckbox = document.getElementById('validateCheckbox');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const dataPreview = document.getElementById('dataPreview');
+        const infoMessage = document.getElementById('infoMessage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const schemaInfo = document.getElementById('schemaInfo');
+
+        // Load schemas on page load
+        document.addEventListener('DOMContentLoaded', loadSchemas);
+
+        // Event listeners
+        sizeSelect.addEventListener('change', function() {
+            customCountGroup.style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+
+        schemaSelect.addEventListener('change', displaySchemaInfo);
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await generateDataset();
+        });
+
+        downloadBtn.addEventListener('click', downloadDataset);
+
+        // Load schemas
+        async function loadSchemas() {
+            try {
+                const response = await fetch(`${API_URL}/schemas`);
+                const schemas = await response.json();
+
+                schemas.forEach(schema => {
+                    const option = document.createElement('option');
+                    option.value = schema.id;
+                    option.textContent = `${schema.name} (${schema.field_count} fields)`;
+                    schemaSelect.appendChild(option);
+                });
+            } catch (error) {
+                showError('Failed to load schemas');
+                console.error(error);
+            }
+        }
+
+        // Display schema information
+        async function displaySchemaInfo() {
+            const schemaId = schemaSelect.value;
+            if (!schemaId) {
+                schemaInfo.classList.remove('show');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/schema/${schemaId}`);
+                const schema = await response.json();
+
+                document.getElementById('schemaDescription').textContent = schema.description;
+                document.getElementById('schemaFieldCount').textContent = `${Object.keys(schema.fields).length} fields`;
+
+                const fieldTags = document.getElementById('fieldTags');
+                fieldTags.innerHTML = '';
+                schema.fields.forEach(field => {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag';
+                    tag.textContent = field.name;
+                    fieldTags.appendChild(tag);
+                });
+
+                schemaInfo.classList.add('show');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // Generate dataset
+        async function generateDataset() {
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+            loadingIndicator.classList.add('active');
+            generateBtn.disabled = true;
+            dataPreview.classList.remove('show');
+            infoMessage.style.display = 'none';
+
+            try {
+                const size = sizeSelect.value;
+                const count = size === 'custom' ? customCount.value : null;
+                const seed = seedInput.value;
+                const validate = validateCheckbox.checked;
+
+                const response = await fetch(`${API_URL}/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        schema_id: schemaSelect.value,
+                        size: size === 'custom' ? 'small' : size,
+                        count: count,
+                        seed: seed,
+                        validate: validate
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Generation failed');
+                }
+
+                const result = await response.json();
+                currentDatasetId = result.dataset_id;
+                displayResults(result);
+                showSuccess('Dataset generated successfully!');
+
+            } catch (error) {
+                showError(error.message);
+                console.error(error);
+            } finally {
+                loadingIndicator.classList.remove('active');
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Display results
+        function displayResults(result) {
+            // Update statistics
+            document.getElementById('statTotal').textContent = result.total_records.toLocaleString();
+            document.getElementById('statSample').textContent = result.sample_size;
+            document.getElementById('statFields').textContent = result.data[0] ? Object.keys(result.data[0]).length : 0;
+
+            // Display records table
+            const tableHead = document.getElementById('tableHead');
+            const tableBody = document.getElementById('tableBody');
+            tableHead.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            if (result.data.length > 0) {
+                const headers = Object.keys(result.data[0]);
+
+                // Create header
+                const headerRow = document.createElement('tr');
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    headerRow.appendChild(th);
+                });
+                tableHead.appendChild(headerRow);
+
+                // Create rows
+                result.data.forEach(record => {
+                    const row = document.createElement('tr');
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        let value = record[header];
+
+                        // Format value for display
+                        if (typeof value === 'object') {
+                            value = JSON.stringify(value).substring(0, 50);
+                        } else if (typeof value === 'string' && value.length > 50) {
+                            value = value.substring(0, 50) + '...';
+                        }
+
+                        td.textContent = value || '-';
+                        row.appendChild(td);
+                    });
+                    tableBody.appendChild(row);
+                });
+            }
+
+            // Display validation results
+            const validationDiv = document.getElementById('validationResult');
+            if (result.validation) {
+                const validation = result.validation;
+                validationDiv.classList.add('show');
+                validationDiv.classList.toggle('valid', validation.is_valid);
+                validationDiv.classList.toggle('invalid', !validation.is_valid);
+
+                const statusText = validation.is_valid ? '✓ VALID' : '✗ INVALID';
+                let html = `<div class="validation-status">${statusText}</div>`;
+
+                if (!validation.is_valid) {
+                    html += `<p>Found ${validation.error_count} error(s)</p>`;
+                    if (validation.errors.length > 0) {
+                        html += '<div class="error-list">';
+                        validation.errors.forEach(error => {
+                            html += `<div class="error-item">${error}</div>`;
+                        });
+                        html += '</div>';
+                    }
+                    if (validation.has_more_errors) {
+                        html += `<p style="margin-top: 10px; font-size: 0.9em; color: #666;">... and ${validation.error_count - 10} more errors</p>`;
+                    }
+                } else {
+                    html += '<p>All validation checks passed!</p>';
+                }
+
+                validationDiv.innerHTML = html;
+            }
+
+            // Show preview
+            dataPreview.classList.add('show');
+            downloadBtn.disabled = false;
+        }
+
+        // Download dataset
+        async function downloadDataset() {
+            if (!currentDatasetId) {
+                showError('No dataset to download');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/download/${currentDatasetId}`);
+                if (!response.ok) {
+                    throw new Error('Download failed');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dataset_${currentDatasetId}.json`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showSuccess('Dataset downloaded successfully!');
+            } catch (error) {
+                showError('Failed to download dataset');
+                console.error(error);
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+            setTimeout(() => {
+                errorMessage.classList.remove('show');
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
