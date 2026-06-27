@@ -68,6 +68,8 @@ class UsernameGenerator(FieldGenerator):
         noun = random.choice(self.NOUNS)
         num = random.randint(0, 999)
         username = f"{self.prefix}{adj}_{noun}_{num}".lower()
+        # Enforce max_length of 20 to match schema validation constraint
+        username = username[:20]
         self.counter += 1
         return username
 
@@ -249,7 +251,8 @@ class DerivedDateTimeGenerator(FieldGenerator):
         new_dt = base_dt + timedelta(days=offset_days)
 
         if self.format == "iso":
-            return new_dt.isoformat() + "Z"
+            # Strip timezone info before isoformat() to avoid double suffix (+00:00Z)
+            return new_dt.replace(tzinfo=None).isoformat() + "Z"
         return new_dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
